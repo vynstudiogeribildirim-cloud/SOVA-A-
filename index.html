@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOVA Tasks</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="header-inner">
+        <h1 class="logo">SOVA <span>Tasks</span></h1>
+        <div class="stats">
+          <span id="stat-total">0 tasks</span>
+          <span class="divider">·</span>
+          <span id="stat-done">0 done</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="main">
+      <section class="input-section">
+        <form id="task-form" class="task-form">
+          <input
+            type="text"
+            id="task-input"
+            class="task-input"
+            placeholder="Add a new task…"
+            autocomplete="off"
+            maxlength="200"
+          />
+          <select id="priority-select" class="priority-select">
+            <option value="normal">Normal</option>
+            <option value="high">High</option>
+            <option value="low">Low</option>
+          </select>
+          <button type="submit" class="btn-add">Add</button>
+        </form>
+      </section>
+
+      <section class="filter-section">
+        <div class="filters">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="active">Active</button>
+          <button class="filter-btn" data-filter="completed">Completed</button>
+        </div>
+        <button id="clear-completed" class="btn-clear">Clear completed</button>
+      </section>
+
+      <section class="list-section">
+        <ul id="task-list" class="task-list"></ul>
+        <div id="empty-state" class="empty-state hidden">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="8" y="8" width="48" height="48" rx="8" stroke="currentColor" stroke-width="3"/>
+            <path d="M20 32l8 8 16-16" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <p>No tasks here yet</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
