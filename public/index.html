@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SOVA DeepMind · Yapay Zeka Video Stüdyosu</title>
+  <meta name="description" content="SOVA DeepMind: Seedance modeliyle metinden ve görselden sinematik video üreten yapay zeka stüdyosu.">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <canvas id="bg3d" aria-hidden="true"></canvas>
+  <div class="veil" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="brand" href="#">
+      <svg class="mark" viewBox="0 0 100 100" aria-hidden="true">
+        <polygon fill="#0A5CFF" points="20,22 80,14 80,40 38,47 80,50 80,86 20,94 20,68 62,61 20,58"/>
+      </svg>
+      <span class="wordmark">SOVA <em>DeepMind</em></span>
+    </a>
+    <nav class="nav-links">
+      <a href="#gecmis">Geçmiş</a>
+      <a href="#nasil">Nasıl çalışır</a>
+      <button id="btnKey" class="keychip" type="button">
+        <span class="dot" id="keyDot" aria-hidden="true"></span>
+        API Anahtarı
+      </button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="hero-copy">
+        <h1>Hayal et, yaz,<br><span class="ink">videoya dönüşsün.</span></h1>
+        <p class="sub">SOVA DeepMind, Seedance modeliyle sahne açıklamanı sinematik videoya çevirir. Metinden ya da tek bir görselden.</p>
+        <p class="engine">MOTOR · SEEDANCE 1.0 · 1080P'YE KADAR · 5-10 SN</p>
+      </div>
+
+      <div class="panel" id="uret">
+        <div class="tabs" role="tablist" aria-label="Üretim modu">
+          <button class="tab is-active" id="tabT2v" role="tab" aria-selected="true" type="button">Metinden video</button>
+          <button class="tab" id="tabI2v" role="tab" aria-selected="false" type="button">Görselden video</button>
+        </div>
+
+        <form id="genForm" novalidate>
+          <div class="field">
+            <label for="prompt">Sahne açıklaması</label>
+            <textarea id="prompt" rows="4" maxlength="2500" required
+              placeholder="Örnek: Gece yağmurunda neon ışıklı bir İstanbul sokağı, kamera yavaşça ilerliyor, ıslak asfaltta yansımalar, sinematik ışık"></textarea>
+          </div>
+
+          <div class="field img-field" id="imgField" hidden>
+            <label for="imgUrl">Başlangıç görseli</label>
+            <div class="img-row">
+              <input id="imgUrl" type="url" inputmode="url" placeholder="https://... (görsel adresi)">
+              <label class="filebtn" for="imgFile">Dosya seç</label>
+              <input id="imgFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+            </div>
+            <div class="img-preview" id="imgPreview" hidden>
+              <img id="imgThumb" alt="Seçilen görsel önizlemesi">
+              <button type="button" id="imgClear" class="ghostbtn">Kaldır</button>
+            </div>
+          </div>
+
+          <div class="params">
+            <div class="param">
+              <span class="param-label" id="lblSure">Süre</span>
+              <div class="seg" role="group" aria-labelledby="lblSure" data-name="duration">
+                <button type="button" data-value="5" class="is-on">5 sn</button>
+                <button type="button" data-value="10">10 sn</button>
+              </div>
+            </div>
+            <div class="param">
+              <span class="param-label" id="lblCoz">Çözünürlük</span>
+              <div class="seg" role="group" aria-labelledby="lblCoz" data-name="resolution">
+                <button type="button" data-value="480p">480p</button>
+                <button type="button" data-value="720p" class="is-on">720p</button>
+                <button type="button" data-value="1080p">1080p</button>
+              </div>
+            </div>
+            <div class="param param-wide">
+              <span class="param-label" id="lblOran">En-boy oranı</span>
+              <div class="seg" role="group" aria-labelledby="lblOran" data-name="ratio">
+                <button type="button" data-value="16:9" class="is-on">16:9</button>
+                <button type="button" data-value="9:16">9:16</button>
+                <button type="button" data-value="1:1">1:1</button>
+                <button type="button" data-value="4:3">4:3</button>
+                <button type="button" data-value="adaptive" id="ratioAuto" hidden>Otomatik</button>
+              </div>
+            </div>
+            <label class="check">
+              <input type="checkbox" id="cameraFixed">
+              <span>Kamerayı sabit tut</span>
+            </label>
+          </div>
+
+          <button class="cta" id="btnGen" type="submit">
+            <span class="cta-face">Video Oluştur</span>
+          </button>
+        </form>
+
+        <div class="status" id="statusBox" hidden>
+          <div class="pulse" aria-hidden="true"></div>
+          <p class="status-line"><span id="statusText">Sırada bekliyor</span><span class="mono" id="statusTime">00:00</span></p>
+        </div>
+
+        <div class="errbox" id="errBox" hidden role="alert">
+          <p id="errText"></p>
+        </div>
+
+        <div class="result" id="resultBox" hidden>
+          <video id="resultVideo" controls playsinline preload="metadata"></video>
+          <div class="result-row">
+            <a class="dl" id="dlLink" href="#" download target="_blank" rel="noopener">Videoyu indir</a>
+            <p class="tiny">Bağlantı 24 saat içinde geçersiz olabilir, videonu hemen indir.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="history" id="gecmis">
+      <div class="section-head">
+        <h2>Geçmiş</h2>
+        <button type="button" id="btnClearHist" class="ghostbtn" hidden>Tümünü temizle</button>
+      </div>
+      <p class="muted">Üretimlerin yalnızca bu tarayıcıda saklanır.</p>
+      <div class="grid" id="histGrid"></div>
+      <div class="empty" id="histEmpty">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <polygon fill="none" stroke="#3E4356" stroke-width="3" points="20,22 80,14 80,40 38,47 80,50 80,86 20,94 20,68 62,61 20,58"/>
+        </svg>
+        <p>Henüz video üretmedin. İlk sahneni yukarıya yaz.</p>
+      </div>
+    </section>
+
+    <section class="how" id="nasil">
+      <h2>Nasıl çalışır</h2>
+      <ol class="steps">
+        <li>
+          <span class="step-no">1</span>
+          <div>
+            <h3>Anahtarını bağla</h3>
+            <p>BytePlus, Volcengine veya fal.ai üzerinden aldığın Seedance API anahtarını sağ üstten ekle. Anahtar yalnızca senin sunucun üzerinden kullanılır.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-no">2</span>
+          <div>
+            <h3>Sahneni anlat</h3>
+            <p>Mekanı, ışığı ve kamera hareketini yaz. İstersen bir başlangıç görseli ekle, süreyi ve çözünürlüğü seç.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-no">3</span>
+          <div>
+            <h3>Videonu al</h3>
+            <p>Üretim genellikle 1-2 dakika sürer. Biten video burada oynatılır, tek tıkla indirilir ve geçmişine eklenir.</p>
+          </div>
+        </li>
+      </ol>
+    </section>
+  </main>
+
+  <footer>
+    <div class="foot-brand">
+      <svg class="mark" viewBox="0 0 100 100" aria-hidden="true">
+        <polygon fill="#0A5CFF" points="20,22 80,14 80,40 38,47 80,50 80,86 20,94 20,68 62,61 20,58"/>
+      </svg>
+      <span>SOVA DeepMind</span>
+    </div>
+    <p class="mono tiny">SEEDANCE API İLE ÇALIŞIR · <span id="year"></span></p>
+  </footer>
+
+  <dialog id="keyDialog">
+    <form method="dialog" class="key-form" id="keyForm">
+      <h2>API Anahtarı</h2>
+      <p class="muted">Anahtarın yalnızca bu tarayıcıda saklanır ve istekler kendi sunucun üzerinden Seedance'e iletilir.</p>
+      <div class="field">
+        <label for="provider">Sağlayıcı</label>
+        <select id="provider">
+          <option value="ark-intl">BytePlus ModelArk (Global)</option>
+          <option value="ark-cn">Volcengine Ark (Çin)</option>
+          <option value="fal">fal.ai</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="apiKey">API anahtarı</label>
+        <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-... / Key ...">
+      </div>
+      <div class="field">
+        <label for="model">Model <span class="opt">(isteğe bağlı)</span></label>
+        <input id="model" type="text" autocomplete="off" spellcheck="false" placeholder="">
+      </div>
+      <p class="tiny" id="serverKeyNote" hidden>Sunucuda tanımlı bir anahtar zaten var. Buraya girersen kendi anahtarın kullanılır.</p>
+      <div class="key-actions">
+        <button type="button" class="ghostbtn" id="btnKeyCancel">Vazgeç</button>
+        <button type="submit" class="savebtn" id="btnKeySave">Kaydet</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="/js/bg3d.js"></script>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

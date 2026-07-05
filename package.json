@@ -1,0 +1,23 @@
+{
+  "name": "sova-deepmind",
+  "version": "1.0.0",
+  "description": "SOVA DeepMind: Seedance API ile yapay zeka video ureten, 3D arka planli web uygulamasi",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "@fontsource/ibm-plex-mono": "^5.2.7",
+    "@fontsource/outfit": "^5.2.8",
+    "three": "^0.185.1"
+  },
+  "license": "MIT"
+}
