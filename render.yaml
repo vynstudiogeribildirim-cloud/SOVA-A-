@@ -1,0 +1,17 @@
+# Render.com tek tik dagitim plani
+# https://render.com/deploy?repo=https://github.com/vynstudiogeribildirim-cloud/SOVA-A-
+services:
+  - type: web
+    name: sova-deepmind
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/config
+    envVars:
+      - key: SEEDANCE_PROVIDER
+        value: ark-intl
+      - key: SEEDANCE_API_KEY
+        sync: false # deger dagitim sirasinda Render panelinden girilir
+      - key: SEEDANCE_MODEL
+        value: ""
